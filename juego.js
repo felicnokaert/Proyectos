@@ -81,12 +81,13 @@ JE.addEventListener('keydown',e=>{if(!J||!['apunto','corre','vuela2'].includes(J
 JE.addEventListener('close',()=>{if(J){cancelAnimationFrame(J.raf);J=null}});addEventListener('resize',()=>J&&medir());
 Object.assign(A,{jugar(){juego();nav=true},jeq(b){J.yo=J.lis[+b.id];J.n=0;J.ya=[];J.conf=null;nuevaT();nav=true},jsig(){J.n++;nuevaT();nav=true},jotra(){J.n=0;J.ya=[];J.conf=null;nuevaT();nav=true},jmenu(){J.conf=null;J.n=0;menuJ();nav=true},jsalir(){JE.close();nav=true},json(){son=!son;$('#json').textContent=son?'Sonido':'Mudo';nav=true}});
 // ===== Arranque =====
-const h0=location.hash.slice(1);if(h0!=='penales'&&[...PUB,...ORG].some(p=>p[0]===h0)){ui.v=h0;ui.org=esV(h0)}try{ui.eq=localStorage.getItem('fcm-eq')||''}catch{}
+const h0=location.hash.slice(1);if(h0!=='penales'&&[...PUB,...ORG].some(p=>p[0]===h0)){ui.v=h0;if(esV(h0)){ui.org=puede=true;guarda('fcm-puede','1');guarda('fcm-org','1')}}if(puede&&lee('fcm-org')==='1')ui.org=true;try{ui.eq=localStorage.getItem('fcm-eq')||''}catch{}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ui,draft}));const vuelve=d=>{if(d?.ui){ui={...ui,...d.ui};draft=d.draft||{}}dib()};hot?.ready?hot.ready(vuelve):vuelve(hot?.data);
-const web=!window.claude?.use;if(web)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}};
-const deAca=()=>{if(listo)return;try{const x=JSON.parse(localStorage.getItem('fcmedrano')||'null');if(x)for(const c of COLS)S[c]=x[c]||{}}catch{}listo=true;dib()};
+if(web)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}};
+const guiaLink=()=>{if(h0==='guia')setTimeout(tour,300)};
+const deAca=()=>{if(listo)return;try{const x=JSON.parse(localStorage.getItem('fcmedrano')||'null');if(x)for(const c of COLS)S[c]=x[c]||{}}catch{}listo=true;dib();guiaLink()};
 (async()=>{let d=null;if(!web){const esp=setTimeout(()=>{if(!db)deAca()},6000);try{const u=window.claude.use;u('downloads').then(x=>dl=x,()=>{});d=await u('db')}catch{}clearTimeout(esp)}
   if(!d||editado)return deAca();
   db=d;const vis=new Set;const tm=setTimeout(()=>{if(!listo){fallo='No se pudo leer la base de datos. Revisá la conexión.';dib()}},10000);
   for(const c of COLS)db.collection(c).onSnapshot(q=>{if(!db)return;const o={};for(const x of q.docs)o[x.id]=x.data();for(const k in cola)if(k.startsWith(c+'/')){const i=k.slice(c.length+1);cola[k]===null?delete o[i]:o[i]=cola[k]}
-    if(q.metadata.fromCache&&!vis.has(c))return;S[c]=o;vis.add(c);if(vis.size===COLS.length&&!listo){listo=true;fallo='';clearTimeout(tm)}if(listo)dib()},()=>{if(!db)return;fallo='Se perdió la conexión con los datos. Recargá la página.';clearTimeout(tm);dib()})})();
+    if(q.metadata.fromCache&&!vis.has(c))return;if(ensayo){ensayo[c]=o;return}S[c]=o;vis.add(c);if(vis.size===COLS.length&&!listo){listo=true;fallo='';clearTimeout(tm);guiaLink()}if(listo)dib()},()=>{if(!db)return;fallo='Se perdió la conexión con los datos. Recargá la página.';clearTimeout(tm);dib()})})();
